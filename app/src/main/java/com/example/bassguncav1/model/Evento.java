@@ -1,36 +1,56 @@
 package com.example.bassguncav1.model;
 
 public class Evento {
+
     private int id;
-    private String titulo;
-    private String dataHora;
+    private String nome;
+    private String data;
     private String local;
-    private int idProdutor;
+    private String imagem;
+    private String listaArtistas;
+    private int interessados;
 
-    public Evento() {}
-
-    public Evento(int id, String titulo, String dataHora, String local, int idProdutor) {
-        this.id = id;
-        this.titulo = titulo;
-        this.dataHora = dataHora;
-        this.local = local;
-        this.idProdutor = idProdutor;
+    public Evento() {
     }
 
-    // --- Getters e Setters Completos ---
+    public Evento(int id, String nome, String data, String local, String imagem) {
+        this.id = id;
+        this.nome = nome;
+        this.data = data;
+        this.local = local;
+        this.imagem = imagem;
+        this.listaArtistas = "";
+        this.interessados = 0;
+    }
+
+    public Evento(int id, String nome, String data, String local, String imagem, String listaArtistas, int interessados) {
+        this.id = id;
+        this.nome = nome;
+        this.data = data;
+        this.local = local;
+        this.imagem = imagem;
+        this.listaArtistas = listaArtistas;
+        this.interessados = interessados;
+    }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
-    public String getTitulo() { return titulo; }
-    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
 
-    public String getDataHora() { return dataHora; }
-    public void setDataHora(String dataHora) { this.dataHora = dataHora; }
+    public String getData() { return data; }
+    public void setData(String data) { this.data = data; }
 
     public String getLocal() { return local; }
     public void setLocal(String local) { this.local = local; }
 
-    public int getIdProdutor() { return idProdutor; }
-    public void setIdProdutor(int idProdutor) { this.idProdutor = idProdutor; }
+    public String getImagem() { return imagem; }
+    public void setImagem(String imagem) { this.imagem = imagem; }
+
+    public String getListaArtistas() { return listaArtistas; }
+    public void setListaArtistas(String listaArtistas) { this.listaArtistas = listaArtistas; }
+
+    public int getInteressados() { return interessados; }
+    public void setInteressados(int interessados) { this.interessados = interessados; }
 }

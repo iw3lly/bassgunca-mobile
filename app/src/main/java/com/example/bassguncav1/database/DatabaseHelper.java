@@ -1,40 +1,18 @@
 package com.example.bassguncav1.database;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
-import android.content.ContentValues;
-import android.database.Cursor;
 import com.example.bassguncav1.model.Evento;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
-    // Nome e versão da Base de Dados Local
-    private static final String DATABASE_NAME = "bassgunca_local.db";
-    private static final int DATABASE_VERSION = 1;
-
-    // --- TABELA DE UTILIZADORES ---
-    public static final String TABLE_UTILIZADORES = "utilizadores";
-    private static final String CREATE_TABLE_UTILIZADORES =
-            "CREATE TABLE " + TABLE_UTILIZADORES + " (" +
-                    "id INTEGER PRIMARY KEY, " + // O ID deve vir da API Node
-                    "nome TEXT, " +
-                    "vulgo TEXT, " +
-                    "bio TEXT, " +
-                    "funcoes TEXT, " +
-                    "redes_sociais TEXT);"; // Guardaremos o JSON diretamente aqui
-
-    // --- TABELA DE EVENTOS ---
-    public static final String TABLE_EVENTOS = "eventos";
-    private static final String CREATE_TABLE_EVENTOS =
-            "CREATE TABLE " + TABLE_EVENTOS + " (" +
-                    "id INTEGER PRIMARY KEY, " +
-                    "titulo TEXT NOT NULL, " +
-                    "data_hora TEXT, " +
-                    "local TEXT, " +
-                    "id_produtor INTEGER);";
+    private static final String DATABASE_NAME = "bassgunca.db";
+    private static final int DATABASE_VERSION = 8;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -42,66 +20,103 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // Cria as tabelas quando a aplicação é instalada
-        db.execSQL(CREATE_TABLE_UTILIZADORES);
-        db.execSQL(CREATE_TABLE_EVENTOS);
+        // Tabela usuarios: (id, nome, email, senha, vulgo, cidade, funcoes)
+        db.execSQL("CREATE TABLE usuarios (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "nome TEXT, " +
+                "email TEXT UNIQUE, " +
+                "senha TEXT, " +
+                "vulgo TEXT, " +
+                "cidade TEXT, " +
+                "funcoes TEXT)");
+
+        // Tabela eventos: (id, nome, data, local, imagem, lista_artistas, interessados)
+        db.execSQL("CREATE TABLE eventos (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "nome TEXT, " +
+                "data TEXT, " +
+                "local TEXT, " +
+                "imagem TEXT, " +
+                "lista_artistas TEXT, " +
+                "interessados INTEGER DEFAULT 0)");
+
+        // Tabela feed: (id, usuario_vulgo, texto, data_post)
+        db.execSQL("CREATE TABLE feed (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "usuario_vulgo TEXT, " +
+                "texto TEXT, " +
+                "data_post TEXT)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Atualiza a base de dados caso mude a versão no futuro (ex: adicionar nova coluna)
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_UTILIZADORES);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_EVENTOS);
+        db.execSQL("DROP TABLE IF EXISTS usuarios");
+        db.execSQL("DROP TABLE IF EXISTS eventos");
+        db.execSQL("DROP TABLE IF EXISTS feed");
         onCreate(db);
     }
 
-// ==========================================
-    //        MÉTODOS PARA GERIR EVENTOS
-    // ==========================================
-
-    // 1. Inserir um novo evento na Base de Dados
-    public long inserirEvento(Evento evento) {
-        SQLiteDatabase db = this.getWritableDatabase(); // Abre a BD para escrita
-        ContentValues values = new ContentValues(); // Cria um "pacote" de dados
-
-        values.put("titulo", evento.getTitulo());
-        values.put("data_hora", evento.getDataHora());
-        values.put("local", evento.getLocal());
-        // values.put("id_produtor", evento.getIdProdutor()); // Guardamos para depois
-
-        // Insere a linha e devolve o ID gerado (ou -1 se der erro)
-        long idGerado = db.insert(TABLE_EVENTOS, null, values);
+    // --- MÉTODOS DE USUÁRIO ---
+    public boolean cadastrarUsuario(String nome, String email, String senha, String vulgo) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues v = new ContentValues();
+        v.put("nome", nome);
+        v.put("email", email);
+        v.put("senha", senha);
+        v.put("vulgo", vulgo);
+        long res = db.insert("usuarios", null, v);
         db.close();
-
-        return idGerado;
+        return res != -1;
     }
 
-    // 2. Listar todos os eventos (Para alimentar o nosso Feed/Carrossel)
+    public Cursor validarLogin(String email, String senha) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM usuarios WHERE email = ? AND senha = ?", new String[]{email, senha});
+    }
+
+    // --- MÉTODOS DE EVENTO ---
+    public long inserirEvento(Evento evento) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues v = new ContentValues();
+        v.put("nome", evento.getNome());
+        v.put("data", evento.getData());
+        v.put("local", evento.getLocal());
+        v.put("imagem", evento.getImagem());
+        v.put("lista_artistas", evento.getListaArtistas());
+        v.put("interessados", evento.getInteressados());
+        return db.insert("eventos", null, v);
+    }
+
     public List<Evento> obterTodosEventos() {
-        List<Evento> listaEventos = new ArrayList<>();
-        // Query clássica de SQL
-        String selectQuery = "SELECT * FROM " + TABLE_EVENTOS + " ORDER BY id DESC";
-
-        SQLiteDatabase db = this.getReadableDatabase(); // Abre a BD apenas para leitura
-        Cursor cursor = db.rawQuery(selectQuery, null); // O Cursor é o ponteiro que lê as linhas
-
-        // Se houver pelo menos um registo, percorre-os todos
-        if (cursor.moveToFirst()) {
+        List<Evento> lista = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM eventos", null);
+        if (c.moveToFirst()) {
             do {
-                Evento evento = new Evento();
-                // Os números (0, 1, 2...) correspondem à ordem das colunas na criação da tabela
-                evento.setId(cursor.getInt(0));
-                evento.setTitulo(cursor.getString(1));
-                evento.setDataHora(cursor.getString(2));
-                evento.setLocal(cursor.getString(3));
-
-                listaEventos.add(evento); // Adiciona o evento à lista final
-            } while (cursor.moveToNext());
+                lista.add(new Evento(
+                    c.getInt(0), c.getString(1), c.getString(2),
+                    c.getString(3), c.getString(4), c.getString(5),
+                    c.getInt(6)
+                ));
+            } while (c.moveToNext());
         }
+        c.close();
+        return lista;
+    }
 
-        cursor.close(); // Fecha o leitor
-        db.close(); // Fecha a BD
+    // --- MÉTODOS DE FEED ---
+    public boolean inserirPost(String vulgo, String texto, String data) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues v = new ContentValues();
+        v.put("usuario_vulgo", vulgo);
+        v.put("texto", texto);
+        v.put("data_post", data);
+        long res = db.insert("feed", null, v);
+        db.close();
+        return res != -1;
+    }
 
-        return listaEventos;
+    public Cursor obterFeed() {
+        return getReadableDatabase().rawQuery("SELECT * FROM feed ORDER BY id DESC", null);
     }
 }

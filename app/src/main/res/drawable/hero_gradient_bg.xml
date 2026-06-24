@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Fundo preto absoluto -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#000000"/>
+        </shape>
+    </item>
+
+    <!-- Glow vermelho para o topo da Hero Section -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="50%"
+                android:centerY="20%"
+                android:gradientRadius="500dp"
+                android:startColor="#33FF003C"
+                android:endColor="#00FF003C"/>
+        </shape>
+    </item>
+
+</layer-list>

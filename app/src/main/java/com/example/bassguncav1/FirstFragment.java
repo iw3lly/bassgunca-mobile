@@ -1,13 +1,16 @@
 package com.example.bassguncav1;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.bassguncav1.adapter.EventoAdapter;
 import com.example.bassguncav1.database.DatabaseHelper;
@@ -19,6 +22,9 @@ import java.util.List;
 public class FirstFragment extends Fragment {
 
     private FragmentFirstBinding binding;
+    private DatabaseHelper db;
+    private EventoAdapter adapter;
+    private List<Evento> listaDeEventos;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -30,31 +36,55 @@ public class FirstFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // 1. Encontrar o RecyclerView no nosso ficheiro XML modificado
-        RecyclerView recyclerView = view.findViewById(R.id.recyclerViewEventos);
+        db = new DatabaseHelper(requireContext());
 
-        // Dizer ao Android que a lista vai ser vertical
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        SharedPreferences prefs = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        String vulgoUser = prefs.getString("user_vulgo", "USUÁRIO");
 
-        // 2. Ligar o nosso "Motor" (SQLite)
-        DatabaseHelper db = new DatabaseHelper(getContext());
+        binding.txtHeroSubtitle.setText("SALVE, " + vulgoUser.toUpperCase() + "!\nA PLATAFORMA DA CENA UNDERGROUND.");
 
-        // 3. Gerar dados de teste (Apenas se a lista estiver vazia)
-        List<Evento> listaDeEventos = db.obterTodosEventos();
+        binding.recyclerViewEventos.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.recyclerViewEventos.setNestedScrollingEnabled(false);
+
+        carregarEventos();
+
+        binding.statEventos.cardStat.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.bass_red)));
+        binding.statArtistas.cardStat.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.stat_purple)));
+        binding.statLocais.cardStat.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.stat_gray)));
+
+        binding.btnVerEventos.setOnClickListener(v -> {
+            binding.recyclerViewEventos.requestFocus();
+        });
+    }
+
+    private void carregarEventos() {
+        listaDeEventos = db.obterTodosEventos();
 
         if (listaDeEventos.isEmpty()) {
-            // Inserimos uns rolês de teste com a cara da nossa cena
-            db.inserirEvento(new Evento(0, "BASSGUNÇA: EDIÇÃO HARD TECHNO", "Sexta | 23:00", "Conic - Brasília", 1));
-            db.inserirEvento(new Evento(0, "UK GARAGE SESSIONS", "Sábado | 22:00", "Ceilândia", 1));
-            db.inserirEvento(new Evento(0, "DUBSTEP UNDERGROUND", "25 Maio | 23:30", "Setor Comercial Sul", 2));
-
-            // Atualizamos a lista depois de inserir
+            // Mock Data com lista_artistas e interessados
+            db.inserirEvento(new Evento(0, "BASSGUNÇA: HARD TECHNO", "Sexta | 23:00", "Conic - Brasília", "default", "DJ W3LLY, TECHNO KID, DARK BEAT", 150));
+            db.inserirEvento(new Evento(0, "UK GARAGE SESSIONS", "Sábado | 22:00", "Ceilândia - DF", "default", "GARAGE MASTER, BASS LINE", 85));
+            db.inserirEvento(new Evento(0, "DUBSTEP UNDERGROUND", "25 Mai | 23:30", "SCS Subsolo", "default", "DUB KING, STEPPER", 120));
             listaDeEventos = db.obterTodosEventos();
         }
 
-        // 4. Ligar a "Ponte" (Adapter) à lista de eventos
-        EventoAdapter adapter = new EventoAdapter(listaDeEventos);
-        recyclerView.setAdapter(adapter);
+        binding.statEventos.tvStatValue.setText(String.valueOf(listaDeEventos.size()));
+        binding.statEventos.tvStatLabel.setText("EVENTOS");
+
+        binding.statArtistas.tvStatValue.setText("15");
+        binding.statArtistas.tvStatLabel.setText("ARTISTAS");
+
+        binding.statLocais.tvStatValue.setText("8");
+        binding.statLocais.tvStatLabel.setText("LOCAIS");
+
+        adapter = new EventoAdapter(listaDeEventos);
+        binding.recyclerViewEventos.setAdapter(adapter);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        carregarEventos();
     }
 
     @Override

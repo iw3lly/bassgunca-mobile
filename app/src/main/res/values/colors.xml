@@ -1,5 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="bg_black">#000000</color>
+    <color name="bg_card">#080808</color>
+    <color name="text_gray">#b3b3b3</color>
+    <color name="border_dark">#1a1a1a</color>
+    <color name="white">#FFFFFF</color>
+    <color name="preto_absoluto">#000000</color>
+    <color name="preto_painel">#D90A0A0A</color>
+    <color name="vermelho_neon">#FF003C</color>
+    <color name="bass_red">#FF003C</color>
+    <color name="cinza_sujo">#444444</color>
+    <color name="cinza_texto">#888888</color>
+    <color name="stat_purple">#A020F0</color>
+    <color name="stat_gray">#444444</color>
+    <color name="sidebar_start">#050505</color>
+    <color name="sidebar_end">#000000</color>
+    <color name="menu_indicator_inactive">#333333</color>
+    <color name="menu_item_active_bg">#2EFF003C</color>
 </resources>

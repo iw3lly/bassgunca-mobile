@@ -8,21 +8,19 @@
     <fragment
         android:id="@+id/FirstFragment"
         android:name="com.example.bassguncav1.FirstFragment"
-        android:label="@string/first_fragment_label"
-        tools:layout="@layout/fragment_first">
+        android:label="Radar"
+        tools:layout="@layout/fragment_first" />
 
-        <action
-            android:id="@+id/action_FirstFragment_to_SecondFragment"
-            app:destination="@id/SecondFragment" />
-    </fragment>
     <fragment
         android:id="@+id/SecondFragment"
         android:name="com.example.bassguncav1.SecondFragment"
-        android:label="@string/second_fragment_label"
-        tools:layout="@layout/fragment_second">
+        android:label="Comunidade"
+        tools:layout="@layout/fragment_second" />
 
-        <action
-            android:id="@+id/action_SecondFragment_to_FirstFragment"
-            app:destination="@id/FirstFragment" />
-    </fragment>
+    <fragment
+        android:id="@+id/ThirdFragment"
+        android:name="com.example.bassguncav1.ThirdFragment"
+        android:label="Ranking Artistas"
+        tools:layout="@layout/fragment_third" />
+
 </navigation>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/ThirdFragment"
+            android:icon="@android:drawable/ic_menu_myplaces"
+            android:title="PERFIL" />
+        <item
+            android:id="@+id/nav_meus_eventos"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="MEUS EVENTOS" />
+    </group>
+    <item
+        android:id="@+id/nav_logout"
+        android:icon="@android:drawable/ic_lock_power_off"
+        android:title="SAIR" />
+</menu>

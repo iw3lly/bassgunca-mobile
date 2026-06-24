@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#020202"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- HERO RANKING (Identidade Artistas.css) -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="320dp"
+            android:padding="30dp"
+            android:background="@drawable/bg_login"> <!-- Reutilizando o glow radial -->
+
+            <TextView
+                android:id="@+id/tagRanking"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="UNDERGROUND RANKING"
+                android:textColor="#FF003C"
+                android:textSize="10sp"
+                android:letterSpacing="0.2"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:background="@drawable/input_bruto_bg"
+                android:fontFamily="sans-serif-condensed-medium" />
+
+            <TextView
+                android:id="@+id/tituloArtistas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/tagRanking"
+                android:layout_marginTop="16dp"
+                android:text="ARTISTAS\nDA CENA"
+                android:textColor="#FFFFFF"
+                android:textSize="56sp"
+                android:lineSpacingMultiplier="0.8"
+                android:fontFamily="sans-serif-condensed-light"
+                android:textStyle="bold" />
+        </RelativeLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🔥 MAIS FORTES DA SEMANA"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:layout_marginStart="20dp"
+            android:layout_marginBottom="16dp"
+            android:fontFamily="sans-serif-condensed-medium"
+            android:textAllCaps="true" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvArtistas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            android:paddingHorizontal="16dp" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
