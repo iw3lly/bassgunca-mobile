@@ -8,8 +8,6 @@ import com.example.bassguncav1.database.DatabaseHelper;
 import com.example.bassguncav1.model.Evento;
 import com.google.android.material.textfield.TextInputEditText;
 
-import java.util.Objects;
-
 public class CadastroEventoActivity extends AppCompatActivity {
 
     private TextInputEditText etNome, etData, etLocal, etImagem;
